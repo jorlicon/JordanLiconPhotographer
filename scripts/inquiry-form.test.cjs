@@ -55,7 +55,11 @@ function fixture(reply, options = {}) {
   assert.match(failure.details.value, /Jane Test/);
   assert.doesNotMatch(failure.details.value, /private-attribution|_subject/);
   assert.match(failure.details.value, /<script>/);
-  assert.match(decodeURIComponent(failure.email.href), /test@example.com/);
+  assert.equal(failure.email.tag, 'button');
+  assert.equal(failure.email.href, undefined);
+  failure.email.listeners.click();
+  assert.match(decodeURIComponent(failure.state.redirects[0]), /mailto:info@jordanliconphotography.com/);
+  assert.match(decodeURIComponent(failure.state.redirects[0]), /test@example.com/);
   await failure.copy.listeners.click();
   assert.equal(failure.state.copied, failure.details.value);
 
@@ -88,7 +92,7 @@ function fixture(reply, options = {}) {
   const long = fixture(async () => ({ok: false, status: 521}), {message: 'a'.repeat(4000), clipboardError: true});
   await long.submit();
   long.email.listeners.click();
-  assert.ok(long.email.href.length < 1800);
+  assert.ok(long.state.redirects[0].length < 1800);
   assert.ok(long.details.value.length > 4000);
   await long.copy.listeners.click();
   assert.equal(long.details.selected, true);

@@ -13,10 +13,11 @@
       recovery.style.cssText = 'grid-column:1/-1;max-width:100%;overflow-wrap:anywhere;text-align:left;padding:16px 0';
       var note = document.createElement('p');
       note.textContent = 'Prefer email? Open a draft with your details below, then send it from your email app.';
-      var email = document.createElement('a');
+      var email = document.createElement('button');
+      email.type = 'button';
       email.textContent = 'Email project details';
       email.className = 'btn btn-ghost';
-      email.href = 'mailto:' + recipient;
+      var emailDraft = 'mailto:' + recipient;
       var copy = document.createElement('button');
       copy.type = 'button';
       copy.className = 'btn btn-ghost';
@@ -48,7 +49,7 @@
         var body = brief();
         var href = 'mailto:' + recipient + '?subject=' + encodeURIComponent('Website project inquiry') + '&body=' + encodeURIComponent(body);
         // Long mailto URLs fail in some email clients; the copy field keeps the full brief.
-        email.href = href.length <= 1800 ? href : 'mailto:' + recipient + '?subject=Website%20project%20inquiry';
+        emailDraft = href.length <= 1800 ? href : 'mailto:' + recipient + '?subject=Website%20project%20inquiry';
         details.value = body;
         return href.length <= 1800;
       }
@@ -59,6 +60,7 @@
           details.hidden = false;
           status.textContent = 'Your brief is long. Copy the full details below into the email draft, then send it.';
         }
+        location.assign(emailDraft);
       });
       copy.addEventListener('click', async function () {
         updateDraft();
