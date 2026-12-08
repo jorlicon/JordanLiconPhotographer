@@ -62,10 +62,12 @@
       email.type = 'button';
       email.textContent = 'Email project details';
       email.className = 'btn btn-ghost';
+      email.style.cssText = 'background:#f0ebe2;color:#111;max-width:100%;white-space:normal';
       var emailDraft = 'mailto:' + recipient;
       var copy = document.createElement('button');
       copy.type = 'button';
       copy.className = 'btn btn-ghost';
+      copy.style.cssText = 'background:#f0ebe2;color:#111;max-width:100%;white-space:normal';
       copy.textContent = 'Copy project details';
       var phone = document.createElement('a');
       phone.textContent = 'Call +1 915 226 6037';

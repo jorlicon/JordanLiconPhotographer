@@ -30,7 +30,7 @@ async function fixture(options = {}) {
   const fields = [['form_source', options.source || 'homepage'], ['Name', 'Test Client'], ['Email', 'test@example.com'], ['Phone', '9155550100'], ['Message', options.message || 'Test brief'], ['needs[]', 'Interiors'], ['needs[]', 'Drone / aerial']];
   const state = {posts: [], redirects: [], resets: 0};
   const storage = options.storage || new Map([['jlp_lead_context', JSON.stringify({form_name: 'project-inquiry', utm_source: 'client@example.com', referrer: 'https://example.com/?email=client@example.com'})]]);
-  const challenge = {ready: fn => fn(), render: (box, config) => {state.widget = config; if (!options.noToken) config.callback('test-token'); return 'widget-1';}, reset: () => {state.resets++;}};
+  const challenge = {ready: () => {throw Error('Async Turnstile scripts must use their onload callback');}, render: (box, config) => {state.widget = config; if (!options.noToken) config.callback('test-token'); return 'widget-1';}, reset: () => {state.resets++;}};
   class FormData { forEach(fn) { fields.forEach(([key, value]) => fn(value, key)); } }
   const context = {
     window: {turnstile: challenge, addEventListener:(name,fn)=>{state[name]=fn;}},
@@ -47,6 +47,14 @@ async function fixture(options = {}) {
       return {ok: !options.sendFails, json: async () => options.sendFails ? {success: false, error: 'Unavailable'} : {success: true, reference}};
     }
   };
+  if (options.dynamicLoader) {
+    delete context.window.turnstile;
+    context.document.head={appendChild:script=>{
+      state.challengeScript=script;
+      context.window.turnstile=challenge;
+      context.window.jlpTurnstileLoaded();
+    }};
+  }
   form.reset = () => {state.formReset = true;};
   vm.runInNewContext(code, context);
   await new Promise(setImmediate);
@@ -68,6 +76,12 @@ test('acknowledges saved inquiries and preserves all coverage values', async () 
   assert.equal(context.utm_source, undefined);
   assert.equal(context.referrer, undefined);
   assert.doesNotMatch(JSON.stringify(context), /Test Client|test@example.com|9155550100|Test brief/);
+});
+test('loads Turnstile through its explicit onload callback without calling ready', async () => {
+  const f=await fixture({dynamicLoader:true});
+  assert.match(f.state.challengeScript.src,/onload=jlpTurnstileLoaded/);
+  assert.equal(f.submit.disabled,false);
+  assert.ok(f.state.widget);
 });
 test('failed sends preserve details, clear pending lead context, and renew the spam check', async () => {
   const f = await fixture({sendFails: true}); await f.send();
