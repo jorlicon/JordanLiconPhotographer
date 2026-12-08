@@ -30,7 +30,7 @@ async function fixture(options = {}) {
   const fields = [['form_source', options.source || 'homepage'], ['Name', 'Test Client'], ['Email', 'test@example.com'], ['Phone', '9155550100'], ['Message', options.message || 'Test brief'], ['needs[]', 'Interiors'], ['needs[]', 'Drone / aerial']];
   const state = {posts: [], redirects: [], resets: 0};
   const storage = options.storage || new Map([['jlp_lead_context', JSON.stringify({form_name: 'project-inquiry', utm_source: 'client@example.com', referrer: 'https://example.com/?email=client@example.com'})]]);
-  const challenge = {ready: () => {throw Error('Async Turnstile scripts must use their onload callback');}, render: (box, config) => {state.widget = config; if (!options.noToken) config.callback('test-token'); return 'widget-1';}, reset: () => {state.resets++;}};
+  const challenge = {ready: () => {throw Error('Async Turnstile scripts must use their onload callback');}, render: (box, config) => {state.challengeBox = box; state.widget = config; if (!options.noToken) config.callback('test-token'); return 'widget-1';}, reset: () => {state.resets++;}};
   class FormData { forEach(fn) { fields.forEach(([key, value]) => fn(value, key)); } }
   const context = {
     window: {turnstile: challenge, addEventListener:(name,fn)=>{state[name]=fn;}},
@@ -82,6 +82,17 @@ test('loads Turnstile through its explicit onload callback without calling ready
   assert.match(f.state.challengeScript.src,/onload=jlpTurnstileLoaded/);
   assert.equal(f.submit.disabled,false);
   assert.ok(f.state.widget);
+});
+test('invisible verification reserves no form space and still gates submission', async () => {
+  const f=await fixture({noToken:true});
+  assert.equal(f.state.challengeBox.style.cssText,'position:absolute;width:0;height:0');
+  assert.equal(f.state.widget.size,undefined);
+  assert.equal(f.state.widget.action,'inquiry');
+  assert.equal(f.submit.disabled,true);
+  f.state.widget.callback('background-token');
+  assert.equal(f.submit.disabled,false);
+  f.state.widget['expired-callback']();
+  assert.equal(f.submit.disabled,true);
 });
 test('failed sends preserve details, clear pending lead context, and renew the spam check', async () => {
   const f = await fixture({sendFails: true}); await f.send();

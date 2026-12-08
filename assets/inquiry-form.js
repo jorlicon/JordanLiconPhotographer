@@ -84,7 +84,7 @@
       recovery.append(note, actions, status, details);
       form.appendChild(recovery);
       var challengeBox = document.createElement('div');
-      challengeBox.style.cssText = 'grid-column:1/-1;max-width:100%;min-height:70px';
+      challengeBox.style.cssText = 'position:absolute;width:0;height:0';
       form.insertBefore(challengeBox, submit);
       async function prepareChallenge() {
         try {
@@ -94,7 +94,7 @@
           if (!config.sitekey) throw Error('Spam protection unavailable');
           var challenge = await loadChallenge();
           widgetId = challenge.render(challengeBox, {
-              sitekey: config.sitekey, action: 'inquiry', size: 'flexible',
+              sitekey: config.sitekey, action: 'inquiry',
               callback: function (value) { token = value; if (!pending && submit) submit.disabled = false; },
               'expired-callback': function () { token = ''; if (submit) submit.disabled = true; },
               'error-callback': function () { token = ''; if (submit) submit.disabled = true; status.textContent = 'The spam check could not load. Please use the email option below.'; }
