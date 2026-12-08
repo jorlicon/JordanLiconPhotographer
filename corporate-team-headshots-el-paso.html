@@ -84,21 +84,7 @@ function initConversionTracking(){
       pushEvent("form_start",{form_id:form.id||form.getAttribute("name")||"form",form_name:form.getAttribute("name")||form.id||"project-inquiry",page_path:location.pathname});
     });
     form.addEventListener("submit",function(){
-      var leadContext={
-        form_id:form.id||form.getAttribute("name")||"form",
-        form_name:"project-inquiry",
-        project_type:"Corporate team headshots",
-        landing_page:location.pathname,
-        page_title:document.title,
-        referrer:document.referrer||"direct"
-      };
-      var params=new URLSearchParams(window.location.search);
-      ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","gclid"].forEach(function(key){
-        var value=params.get(key);
-        if(value)leadContext[key]=value;
-      });
-      try{sessionStorage.setItem("jlp_lead_context",JSON.stringify(leadContext));}catch(error){}
-      var leadData=Object.assign({lead_type:"project_inquiry"},leadContext);
+      var leadData={form_id:form.id||"project-inquiry",form_name:"project-inquiry",lead_type:"project_inquiry",landing_page:location.pathname};
       pushEvent("jlp_form_submit",leadData);
       pushEvent("submit_project_inquiry",leadData);
     });
@@ -107,6 +93,6 @@ function initConversionTracking(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initConversionTracking,{once:true});
 else initConversionTracking();
 </script>
-<section class="lead-capture" style="max-width:1080px;margin:0 auto;padding:40px 24px;background:#141414;border-top:1px solid rgba(240,235,226,.15)"><h2>Planning a team headshot day?</h2><p>Based in El Paso, traveling nationwide for commercial assignments. Send your team size, location, timeline, and deliverables for a tailored estimate.</p><form action="https://formsubmit.co/info@jordanliconphotography.com" method="POST" style="display:grid;gap:12px;max-width:720px;margin-top:18px"><input type="hidden" name="_subject" value="Corporate Team Headshot Inquiry"><input type="hidden" name="_template" value="table"><input type="hidden" name="_next" value="https://www.jordanliconphotography.com/success.html"><label>Name <input name="name" autocomplete="name" required style="box-sizing:border-box;width:100%;padding:12px;background:#060606;color:#f0ebe2;border:1px solid rgba(240,235,226,.25)"></label><label>Email <input type="email" name="email" autocomplete="email" required style="box-sizing:border-box;width:100%;padding:12px;background:#060606;color:#f0ebe2;border:1px solid rgba(240,235,226,.25)"></label><label>Team size and timing <input name="project_details" placeholder="For example: 18 people, October deadline" required style="box-sizing:border-box;width:100%;padding:12px;background:#060606;color:#f0ebe2;border:1px solid rgba(240,235,226,.25)"></label><label>Project details <textarea name="message" placeholder="Studio or office, location, deliverables, and questions" style="box-sizing:border-box;width:100%;min-height:120px;padding:12px;background:#060606;color:#f0ebe2;border:1px solid rgba(240,235,226,.25)"></textarea></label><button class="btn" type="submit">Request Team Pricing</button></form></section>
-<script src="assets/inquiry-form.js?v=20261207-privacy2" defer></script>
+<section class="lead-capture" style="max-width:1080px;margin:0 auto;padding:40px 24px;background:#141414;border-top:1px solid rgba(240,235,226,.15)"><h2>Planning a team headshot day?</h2><p>Based in El Paso, traveling nationwide for commercial assignments. Send your team size, location, timeline, and deliverables for a tailored estimate.</p><form data-inquiry-form="corporate" action="/api/inquiries" method="POST" style="display:grid;gap:12px;max-width:720px;margin-top:18px"><input type="hidden" name="form_source" value="corporate"><label>Name <input name="name" autocomplete="name" required style="box-sizing:border-box;width:100%;padding:12px;background:#060606;color:#f0ebe2;border:1px solid rgba(240,235,226,.25)"></label><label>Email <input type="email" name="email" autocomplete="email" required style="box-sizing:border-box;width:100%;padding:12px;background:#060606;color:#f0ebe2;border:1px solid rgba(240,235,226,.25)"></label><label>Team size and timing <input name="project_details" placeholder="For example: 18 people, October deadline" required style="box-sizing:border-box;width:100%;padding:12px;background:#060606;color:#f0ebe2;border:1px solid rgba(240,235,226,.25)"></label><label>Project details <textarea name="message" placeholder="Studio or office, location, deliverables, and questions" style="box-sizing:border-box;width:100%;min-height:120px;padding:12px;background:#060606;color:#f0ebe2;border:1px solid rgba(240,235,226,.25)"></textarea></label><button class="btn" type="submit">Request Team Pricing</button></form></section>
+<script src="assets/inquiry-form.js?v=20261207-backend1" defer></script>
 </body></html>

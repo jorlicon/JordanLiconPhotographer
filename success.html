@@ -64,8 +64,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var stored=sessionStorage.getItem("jlp_lead_context");
     sessionStorage.removeItem("jlp_lead_context");
     var parsed=stored?JSON.parse(stored):null;
-    if(parsed&&parsed.form_name==="project-inquiry"){
-      leadContext=Object.assign({lead_source:"website_form"},parsed);
+    var reference=new URLSearchParams(location.search).get("reference");
+    if(parsed&&parsed.form_name==="project-inquiry"&&parsed.accepted===true&&parsed.reference===reference){
+      leadContext={lead_source:"website_form",form_name:"project-inquiry",lead_type:"project_inquiry",reference:reference};
     }
   }catch(error){}
   if(leadContext)pushEvent("generate_lead",leadContext);

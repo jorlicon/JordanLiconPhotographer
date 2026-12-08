@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jlp-inquiries",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-07",
+  "account_id": "cee7bf4b913a9437968e0bf936abebf2",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {"pattern": "www.jordanliconphotography.com/api/inquiries*", "zone_id": "c13a2137d6d3f279980cf9ad063d72ad"},
+    {"pattern": "jordanliconphotography.com/api/inquiries*", "zone_id": "c13a2137d6d3f279980cf9ad063d72ad"}
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://www.jordanliconphotography.com,https://jordanliconphotography.com",
+    "EMAIL_FROM": "Jordan Licon Photography <website@inquiries.jordanliconphotography.com>"
+  },
+  "triggers": {"crons": ["*/5 * * * *"]},
+  "observability": {"enabled": true},
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "jlp-inquiries",
+    "database_id": "a2ed614b-7f25-4504-84fa-f9b892ae0a5c",
+    "migrations_dir": "migrations"
+  }]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "jlp-inquiry-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dev": "wrangler dev --local --port 8792 --test-scheduled",
+    "deploy": "wrangler deploy",
+    "check": "wrangler deploy --dry-run --outdir .build"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

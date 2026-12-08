@@ -557,11 +557,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p>Send the project details and I will respond with the best structure for your space, whether it needs an 8-image architectural edit, a full property story, aerial coverage, motion, or construction progress documentation.</p>
         <p><a href="mailto:info@jordanliconphotography.com?subject=Architecture%20Photography%20Inquiry">info@jordanliconphotography.com</a><br><a href="tel:9152266037">+1 915 226 6037</a></p>
       </div>
-      <form class="quote-form" action="https://formsubmit.co/info@jordanliconphotography.com" method="POST">
-        <input type="hidden" name="_subject" value="Architecture Photography Inquiry">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_next" value="https://www.jordanliconphotography.com/success.html">
+      <form class="quote-form" data-inquiry-form="architecture" action="/api/inquiries" method="POST"><input type="hidden" name="form_source" value="architecture">
+        
+        
+        
+        
         <div class="field-grid">
           <label class="mono">Name
             <input type="text" name="name" autocomplete="name" required>
@@ -1228,27 +1228,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       pushEvent("form_start",{form_id:form.id||form.getAttribute("name")||"form",form_name:form.getAttribute("name")||form.id||"project-inquiry",page_path:location.pathname});
     });
     form.addEventListener("submit",function(){
-      var leadContext={
-        form_id:form.id||form.getAttribute("name")||"form",
-        form_name:"project-inquiry",
-        project_type:form.querySelector('[name="project_type"]')?.value||"",
-        landing_page:location.pathname,
-        page_title:document.title,
-        referrer:document.referrer||"direct"
-      };
-      var params=new URLSearchParams(window.location.search);
-      ["utm_source","utm_medium","utm_campaign","utm_content","utm_term","gclid"].forEach(function(key){
-        var value=params.get(key);
-        if(value)leadContext[key]=value;
-      });
-      try{sessionStorage.setItem("jlp_lead_context",JSON.stringify(leadContext));}catch(error){}
-      var leadData=Object.assign({lead_type:"project_inquiry"},leadContext);
+      var leadData={form_id:form.id||"project-inquiry",form_name:"project-inquiry",lead_type:"project_inquiry",landing_page:location.pathname};
       pushEvent("jlp_form_submit",leadData);
       pushEvent("submit_project_inquiry",leadData);
     });
   });
 })();
 </script></body>
-<script src="assets/inquiry-form.js?v=20261207-privacy2" defer></script>
+<script src="assets/inquiry-form.js?v=20261207-backend1" defer></script>
 </html>
 
