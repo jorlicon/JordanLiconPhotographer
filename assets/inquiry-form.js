@@ -6,9 +6,10 @@
     if (window.turnstile) return Promise.resolve(window.turnstile);
     if (!challengeLoader) challengeLoader = new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      window.jlpTurnstileLoaded = function () { resolve(window.turnstile); };
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=jlpTurnstileLoaded';
       script.async = true;
-      script.onload = function () { resolve(window.turnstile); };
+      script.defer = true;
       script.onerror = reject;
       document.head.appendChild(script);
     });
@@ -90,13 +91,11 @@
           var config = await configResponse.json();
           if (!config.sitekey) throw Error('Spam protection unavailable');
           var challenge = await loadChallenge();
-          challenge.ready(function () {
-            widgetId = challenge.render(challengeBox, {
+          widgetId = challenge.render(challengeBox, {
               sitekey: config.sitekey, action: 'inquiry', size: 'flexible',
               callback: function (value) { token = value; if (!pending && submit) submit.disabled = false; },
               'expired-callback': function () { token = ''; if (submit) submit.disabled = true; },
               'error-callback': function () { token = ''; if (submit) submit.disabled = true; status.textContent = 'The spam check could not load. Please use the email option below.'; }
-            });
           });
         } catch (error) {
           status.textContent = 'Online inquiries are temporarily unavailable. Please use the email option below; your details will be included.';
