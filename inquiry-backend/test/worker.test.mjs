@@ -23,7 +23,7 @@ function database() {
 function fixture(options = {}) {
   const db = database();
   const calls = [], tasks = [];
-  const env = {DB: db, ALLOWED_ORIGINS: 'https://www.jordanliconphotography.com', TURNSTILE_SITE_KEY: 'test-public-key', TURNSTILE_SECRET: 'test-only-not-a-secret', RESEND_API_KEY: 'test-only-not-a-key', EMAIL_FROM: 'Website <test@example.com>'};
+  const env = {DB: db, ALLOWED_ORIGINS: 'https://www.jordanliconphotography.com', TURNSTILE_SITE_KEY: 'test-public-key', TURNSTILE_SECRET: 'test-only-not-a-secret', RESEND_API_KEY: 're_test_only_not_a_real_key', EMAIL_FROM: 'Website <test@example.com>'};
   const fetcher = async (url, init) => {
     calls.push({url, init});
     if (url.includes('/siteverify')) return Response.json(options.challenge || {success: true, hostname: 'www.jordanliconphotography.com', action: 'inquiry'});
@@ -193,4 +193,13 @@ test('health reports delayed notifications without exposing inquiry details', as
   const result = await response.text();
   assert.match(result, /attention_required/);
   assert.doesNotMatch(result, /Test Client|client@example|reference|count/);
+});
+test('health rejects masked or malformed email credentials without disclosing them', async () => {
+  const f=fixture();
+  f.env.RESEND_API_KEY='masked-not-a-credential';
+  const response=await worker.fetch(new Request('https://www.jordanliconphotography.com/api/inquiries/health'),f.env,f.ctx);
+  assert.equal(response.status,503);
+  const body=await response.text();
+  assert.match(body,/not_configured/);
+  assert.doesNotMatch(body,/masked-not-a-credential/);
 });

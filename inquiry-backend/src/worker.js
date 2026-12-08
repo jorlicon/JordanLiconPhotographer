@@ -152,6 +152,11 @@ export async function deliverOne(env, id, fetcher = fetch, now = Math.floor(Date
       return;
     }
     errorCode = 'provider_http_' + response.status;
+    try {
+      const failure = await response.json();
+      if (failure.message === 'API key is invalid') errorCode = 'provider_invalid_api_key';
+      else if (typeof failure.name === 'string' && /^[a-z_]{1,50}$/.test(failure.name)) errorCode += '_' + failure.name;
+    } catch { /* Never log raw provider responses or inquiry contents. */ }
   } catch { /* Leave the saved inquiry available when notification delivery fails. */ }
   const status = row.attempts >= 8 ? 'needs_attention' : 'pending';
   const delay = RETRY_SECONDS[Math.min(row.attempts - 1, RETRY_SECONDS.length - 1)];
@@ -172,7 +177,7 @@ export default {
       if (request.method === 'GET' && url.pathname === '/api/inquiries/config') return json({sitekey: env.TURNSTILE_SITE_KEY || null});
       if (request.method === 'GET' && url.pathname === '/api/inquiries/health') {
         await env.DB.prepare('SELECT 1 AS ok').first();
-        const configured = Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET && env.RESEND_API_KEY && env.EMAIL_FROM);
+        const configured = Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET && /^re_[A-Za-z0-9_-]{16,}$/.test(env.RESEND_API_KEY || '') && env.EMAIL_FROM);
         const delayed = await env.DB.prepare("SELECT 1 AS delayed FROM inquiries WHERE notification_status = 'needs_attention' OR (notification_status = 'pending' AND created_at < ?) LIMIT 1").bind(Math.floor(Date.now() / 1000) - 600).first();
         return json({storage: 'ready', notifications: !configured ? 'not_configured' : delayed ? 'attention_required' : 'configured'}, configured && !delayed ? 200 : 503);
       }
